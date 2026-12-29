@@ -257,7 +257,7 @@ class WizardState<K> {
       _skipped.value = {..._skipped.value}..remove(step.id);
     });
     _report();
-    return _advance();
+    return _advance(step);
   }
 
   /// Skips an optional step: no save, no answer, on to the next.
@@ -269,12 +269,14 @@ class WizardState<K> {
       _done.value = {..._done.value}..remove(step.id);
     });
     _report();
-    return _advance();
+    return _advance(step);
   }
 
   void _report() => onSettled?.call({..._done.value}, {..._skipped.value});
 
-  Future<WizardMove> _advance() async {
+  //* From the step that was [left], not from [current]: a save that hides its
+  //* own step already moved [current] on.
+  Future<WizardMove> _advance(WizardStep<K> left) async {
     if (_fromSummary.value && hasSummary) {
       batch(() {
         _fromSummary.value = false;
@@ -282,8 +284,10 @@ class WizardState<K> {
       });
       return WizardMove.moved;
     }
-    if (!isLast.value) {
-      _currentId.value = visibleSteps.value[index.value + 1].id;
+    final visible = visibleSteps.value;
+    final following = steps.skip(steps.indexOf(left) + 1).where(visible.contains).firstOrNull;
+    if (following != null) {
+      _currentId.value = following.id;
       return WizardMove.moved;
     }
     if (hasSummary) {

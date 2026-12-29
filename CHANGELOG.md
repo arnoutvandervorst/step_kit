@@ -2,6 +2,10 @@
 
 All notable changes to this package. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the package uses [semantic versioning](https://semver.org/) (pre-1.0: a minor bump may break the API). Each version is a git tag (`vX.Y.Z`) with a GitHub release.
 
+## [Unreleased]
+### Fixed
+- A step hidden by its own save moves on to the next visible step; it skipped one.
+
 ## [0.2.1] - 2026-11-27
 ### Fixed
 - A wizard whose steps are all hidden no longer throws when it opens, begins or goes back from the summary: it has no current step and can only complete.

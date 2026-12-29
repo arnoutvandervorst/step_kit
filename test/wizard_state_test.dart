@@ -235,6 +235,51 @@ void main() {
       expect(w.current.value!.id, S.c);
       w.dispose();
     });
+
+    test('a step hidden by its own save moves on one step, not two', () async {
+      final show = signal(true);
+      final w = WizardState<S>(steps: [
+        WizardStep(
+          id: S.a,
+          visible: () => show.value,
+          save: () async {
+            show.value = false;
+            return true;
+          },
+        ),
+        WizardStep(id: S.b),
+        WizardStep(id: S.c),
+      ]);
+      expect(await w.next(), WizardMove.moved);
+      expect(w.current.value!.id, S.b);
+      w.dispose();
+    });
+
+    test('the last step hidden by its own save finishes the wizard', () async {
+      final show = signal(true);
+      var completed = 0;
+      final w = WizardState<S>(
+        steps: [
+          WizardStep(id: S.a),
+          WizardStep(
+            id: S.b,
+            visible: () => show.value,
+            save: () async {
+              show.value = false;
+              return true;
+            },
+          ),
+        ],
+        onComplete: () async {
+          completed++;
+          return true;
+        },
+      );
+      await w.next();
+      await w.next();
+      expect(completed, 1);
+      w.dispose();
+    });
   });
 
   test('a saved step stamps lastSavedAt; skips are reported and restored', () async {
