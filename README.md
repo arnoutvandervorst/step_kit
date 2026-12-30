@@ -15,7 +15,7 @@ dependencies:
   step_kit:
     git:
       url: https://github.com/<owner>/step_kit.git
-      ref: v0.2.1
+      ref: v0.2.2
 ```
 
 ```dart
